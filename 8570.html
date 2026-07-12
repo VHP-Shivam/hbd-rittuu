@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Systems Check: Rittuu's Birthday</title>
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff007f;
+            --bg-dark: #0a0a12;
+            --terminal-bg: #121225;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Consolas', 'Fira Code', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .terminal {
+            background: var(--terminal-bg);
+            width: 90%;
+            max-width: 650px;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2), inset 0 0 15px rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            overflow: hidden;
+            z-index: 2;
+            transform: rotateX(5deg);
+        }
+
+        .terminal-header {
+            background: #1a1a35;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.15);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27c93f; }
+
+        .title {
+            margin-left: 20px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .terminal-body {
+            padding: 25px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .line {
+            margin-bottom: 10px;
+            display: flex;
+        }
+
+        .prompt {
+            color: var(--neon-pink);
+            margin-right: 10px;
+            user-select: none;
+        }
+
+        .keyword { color: #ff79c6; }
+        .function { color: #50fa7b; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; font-style: italic; }
+
+        .trigger-btn {
+            background: transparent;
+            color: var(--neon-cyan);
+            border: 2px solid var(--neon-cyan);
+            padding: 14px 28px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+
+        .trigger-btn:hover {
+            background: var(--neon-cyan);
+            color: var(--bg-dark);
+            box-shadow: 0 0 25px var(--neon-cyan);
+            transform: translateY(-2px);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 18, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .card {
+            background: #161630;
+            border: 2px solid var(--neon-pink);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 0, 127, 0.3);
+            max-width: 400px;
+            width: 90%;
+            transform: scale(0.7);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .card {
+            transform: scale(1);
+        }
+
+        .image-container {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            border: 3px solid var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan);
+            overflow: hidden;
+            background: #202040;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card h2 {
+            color: #ffffff;
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .card p {
+            color: #b4b4d0;
+            font-size: 1rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .close-btn {
+            background: var(--neon-pink);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 0 15px var(--neon-pink);
+            font-family: inherit;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 150;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="terminal">
+        <div class="terminal-header">
+            <div class="buttons">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+            <div class="title">bash - rittuu_birthday.sh</div>
+        </div>
+        <div class="terminal-body">
+            <div class="line"><span class="prompt">➜</span><span><span class="keyword">npm</span> install happiness --global</span></div>
+            <div class="line"><span class="prompt">➜</span><span><span class="comment">// Resolving dependencies... done.</span></span></div>
+            <div class="line"><span class="prompt">➜</span><span><span class="keyword">function</span> <span class="function">initCelebration</span>() {</span></div>
+            <div class="line"><span class="prompt"></span><span>&nbsp;&nbsp;<span class="keyword">let</span> codeBugs = <span class="string">"0%"</span>;</span></div>
+            <div class="line"><span class="prompt"></span><span>&nbsp;&nbsp;<span class="keyword">let</span> partyMode = <span class="keyword">true</span>;</span></div>
+            <div class="line"><span class="prompt"></span><span>}</span></div>
+            
+            <button class="trigger-btn" onclick="executeSystem()">Execute Core.exe ⚡</button>
+        </div>
+    </div>
+
+    <!-- Interactive Neon Card -->
+    <div class="modal-overlay" id="celebrationModal">
+        <div class="card">
+            <div class="image-container">
+                <!-- Is line me image ka naam aur format set kar diya hai -->
+                <img src=""C:\Users\sg017\Downloads\rittuu.jpg alt="Rittuu">
+            </div>
+            <h2>Happy Birthday Rittuu🎉🎉</h2>
+            <p>Happy Birthday Ritika </p>
+            <button class="close-btn" onclick="closeModal()">Thanks..💻</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrame;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 8 + 4,
+                color: ['#00f3ff', '#ff007f', '#50fa7b', '#f1fa8c'][Math.floor(Math.random() * 4)],
+                speed: Math.random() * 4 + 3,
+                angle: Math.random() * 360
+            };
+        }
+
+        function updateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.y += p.speed;
+                p.angle += 2;
+                if (p.y > canvas.height) particles[i] = createParticle();
+                
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                ctx.restore();
+            });
+            animationFrame = requestAnimationFrame(updateParticles);
+        }
+
+        function executeSystem() {
+            document.getElementById('celebrationModal').classList.add('active');
+            particles = Array.from({ length: 120 }, createParticle);
+            updateParticles();
+        }
+
+        function closeModal() {
+            document.getElementById('celebrationModal').classList.remove('active');
+            cancelAnimationFrame(animationFrame);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    </script>
+</body>
+</html>
